@@ -1,0 +1,43 @@
+{
+  "categorias": [
+    {
+      "nombre": "Comidas",
+      "productos": [
+        {
+          "nombre": "Hamburguesa",
+          "precio": 200
+        },
+        {
+          "nombre": "Pizza",
+          "precio": 200
+        }
+      ]
+    },
+    {
+      "nombre": "Bebidas",
+      "productos": [
+        {
+          "nombre": "Soda",
+          "precio": 25
+        },
+        {
+          "nombre": "Agua",
+          "precio": 30
+        }
+      ]
+    },
+    {
+      "nombre": "Postres",
+      "productos": [
+        {
+          "nombre": "Budín de banano",
+          "precio": 80
+        },
+        {
+          "nombre": "Conitos",
+          "precio": 30
+        }
+      ]
+    }
+  ]
+}
