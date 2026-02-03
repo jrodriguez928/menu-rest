@@ -1,15 +1,12 @@
-import os
-os.environ['KIVY_METRICS_DENSITY'] = '2'  # Ajuste para DPI
-os.environ['KIVY_GL_BACKEND'] = 'sdl2'
 import kivy
 from kivy.app import App
 from kivy.uix.button import Button
 from kivy.uix.label import Label
-from kivy.uix.screenmanager import ScreenManager, Screen
-from kivy.uix.scrollview import ScrollView
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.screenmanager import ScreenManager, Screen, FadeTransition
+from kivy.graphics import Color, Rectangle
 import json
 
 kivy.require('2.0.0')
@@ -18,14 +15,19 @@ class MenuScreen(Screen):
     def __init__(self, **kwargs):
         super(MenuScreen, self).__init__(**kwargs)
         self.layout = BoxLayout(orientation='vertical')
-        self.title = Label(text="Menú de Lynguini", font_size=32, size_hint=(1, 0.2))
+
+        with self.canvas.before:
+            Color(0.2, 0.5, 0.2, 1)
+            self.rect = Rectangle(size=self.size, pos=self.pos)
+
+        self.title = Label(text="Menú de Lynguini", font_size=40, size_hint=(1, 0.2), color=(1, 1, 1, 1))
         self.layout.add_widget(self.title)
 
-        # Botón para ver el menú
-        self.menu_button = Button(text="Ver Menú", font_size=24, size_hint=(1, 0.8))
+        self.menu_button = Button(text="Ver Menú", font_size=24, background_normal='', background_color=(0.3, 0.6, 0.3, 1),
+                                  size_hint=(1, 0.8))
         self.menu_button.bind(on_press=self.show_categories)
         self.layout.add_widget(self.menu_button)
-        
+
         self.add_widget(self.layout)
 
     def show_categories(self, instance):
@@ -34,17 +36,34 @@ class MenuScreen(Screen):
 class CategoriesScreen(Screen):
     def __init__(self, **kwargs):
         super(CategoriesScreen, self).__init__(**kwargs)
-        self.layout = BoxLayout(orientation='vertical')
-        self.title = Label(text="Categorías", font_size=32, size_hint=(1, 0.2))
+        self.layout = BoxLayout(orientation='vertical', padding=10)
+
+        with self.canvas.before:
+            Color(0.2, 0.5, 0.2, 1)
+            self.rect = Rectangle(size=self.size, pos=self.pos)
+
+        self.title = Label(text="Categorías", font_size=36, size_hint=(1, 0.1), color=(1, 1, 1, 1))
         self.layout.add_widget(self.title)
 
-        # Cargar las categorías del JSON
-        with open('articulos.json', 'r') as file:
-            data = json.load(file)
-
-        # Crear botones para cada categoría
+        try:
+            with open('articulos.json', 'r') as file:
+                data = json.load(file)
+        except FileNotFoundError:
+            print("No se encontró el archivo de menú")
+            return
+        except json.JSONDecodeError:
+            print("Error al leer el archivo JSON")
+            return
+        
         for category in data['categorias']:
-            button = Button(text=category['nombre'], font_size=24)
+            button = Button(
+                text=category['nombre'],
+                font_size=24,
+                background_normal='',
+                background_color=(0.3, 0.6, 0.3, 1),
+                size_hint=(1, None),
+                height=60
+            )
             button.bind(on_press=lambda instance, category=category: self.show_products(category))
             self.layout.add_widget(button)
 
@@ -57,14 +76,13 @@ class CategoriesScreen(Screen):
 class ProductsScreen(Screen):
     def __init__(self, **kwargs):
         super(ProductsScreen, self).__init__(**kwargs)
-        self.layout = BoxLayout(orientation='vertical')
+        self.layout = BoxLayout(orientation='vertical', padding=10)
 
     def load_products(self, category):
         self.layout.clear_widgets()
         self.title = Label(text=f"Productos - {category['nombre']}", font_size=32, size_hint=(1, 0.1))
         self.layout.add_widget(self.title)
 
-        # Mostrar productos
         grid = GridLayout(cols=2, size_hint_y=None)
         grid.bind(minimum_height=grid.setter('height'))
 
@@ -87,17 +105,15 @@ class ProductsScreen(Screen):
     def back_to_categories(self, instance):
         self.manager.current = 'categories'
 
-
 class RestaurantApp(App):
     def build(self):
-        screen_manager = ScreenManager()
+        screen_manager = ScreenManager(transition=FadeTransition(duration=0.5))
 
         screen_manager.add_widget(MenuScreen(name='menu'))
         screen_manager.add_widget(CategoriesScreen(name='categories'))
         screen_manager.add_widget(ProductsScreen(name='products'))
 
         return screen_manager
-
-
+    
 if __name__ == '__main__':
     RestaurantApp().run()
